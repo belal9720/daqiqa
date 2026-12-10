@@ -1,1 +1,1475 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دقيقة</title>
+<meta name="description" content="سؤال واحد وصورة وسطر كل يوم. بعد سنة، كتاب.">
+<meta name="theme-color" content="#F7F1E6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="دقيقة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+/* دقيقة — ثيم «ورق وحبر» */
 
+:root{
+  --paper:#F7F1E6; --paper-2:#FFFCF6; --paper-3:#F1E8D8;
+  --ink:#23201B; --ink-soft:#5B5347; --muted:#9A8E7C; --line:#E4D9C6;
+  --terra:#B4492E; --terra-soft:#F3DED6; --gold:#C99A3F; --teal:#2E6B5E;
+  --serif:'Amiri','Noto Naskh Arabic','Traditional Arabic',Georgia,serif; --sans:'PlexAr','Noto Sans Arabic','Segoe UI',system-ui,sans-serif;
+  --r-lg:26px; --r-md:18px; --r-sm:12px;
+  --shadow:0 18px 40px -24px rgba(35,32,27,.45), 0 2px 6px -3px rgba(35,32,27,.12);
+  --tab-h:74px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--sans);
+  font-size:16px; line-height:1.7; overflow-x:hidden;
+  background-image:
+    radial-gradient(120% 80% at 100% 0%, rgba(201,154,63,.10), transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(180,73,46,.07), transparent 55%);
+  background-attachment:fixed;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.35'/></svg>");
+  mix-blend-mode:multiply;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;font-size:1rem}
+input,textarea{font-family:inherit;color:inherit}
+::selection{background:var(--terra-soft)}
+.hidden{display:none !important}
+
+/* ===== shell ===== */
+#app{position:relative;z-index:1;max-width:540px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 20px 6px;position:relative;z-index:2}
+.brand{font-family:var(--serif);font-size:1.55rem;letter-spacing:0;line-height:1;display:flex;align-items:center;gap:9px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--terra);display:inline-block;margin-top:6px}
+.topbar .gear{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink-soft);border:1px solid var(--line);background:rgba(255,252,246,.6)}
+main{flex:1;padding:0 18px calc(var(--tab-h) + env(safe-area-inset-bottom) + 18px);position:relative;z-index:1}
+.view{display:none;animation:fade .35s ease both}
+.view.active{display:block}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+
+.datechip{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.84rem;letter-spacing:.2px;margin:2px 2px 14px}
+.datechip .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.datechip b{color:var(--ink-soft);font-weight:500}
+
+/* ===== question card ===== */
+.qcard{
+  position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:24px 20px 20px;box-shadow:var(--shadow);animation:rise .55s cubic-bezier(.2,.8,.2,1) both;overflow:hidden;
+}
+.qcard::after{content:'';position:absolute;inset:9px;border:1px solid rgba(228,217,198,.65);border-radius:calc(var(--r-lg) - 9px);pointer-events:none}
+.qcard .orn{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--gold);margin-bottom:12px}
+.qcard .orn span{height:1px;width:34px;background:currentColor;opacity:.5}
+.qcard .orn i{font-style:normal;font-size:.7rem;letter-spacing:.18em}
+.qtext{font-family:var(--serif);font-size:1.62rem;line-height:1.6;text-align:center;margin:0 0 4px;font-weight:700;letter-spacing:0}
+.qhint{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px}
+
+/* ===== composer ===== */
+.composer{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.photo-slot{
+  position:relative;height:clamp(148px,20vh,196px);border-radius:var(--r-lg);border:1.5px dashed var(--line);
+  background:linear-gradient(160deg,rgba(255,252,246,.9),rgba(241,232,216,.6));
+  display:grid;place-items:center;overflow:hidden;transition:border-color .25s,transform .15s;animation:rise .6s .06s cubic-bezier(.2,.8,.2,1) both;
+}
+.photo-slot:active{transform:scale(.99)}
+.photo-slot .ph{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted)}
+.photo-slot .ph svg{opacity:.85}
+.photo-slot .ph small{font-size:.82rem}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-slot.has{border-style:solid;border-color:var(--line)}
+.photo-slot .retake{
+  position:absolute;inset-inline-start:10px;top:10px;background:rgba(35,32,27,.62);color:#fff;
+  font-size:.76rem;padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px);z-index:2
+}
+.photo-slot .pulse{position:absolute;inset:0;background:var(--paper-2);animation:flash .5s ease both;z-index:3;pointer-events:none}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+
+.write{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px 10px;animation:rise .6s .12s cubic-bezier(.2,.8,.2,1) both}
+.write textarea{
+  width:100%;min-height:62px;border:0;outline:0;background:transparent;resize:none;
+  font-family:var(--serif);font-size:1.15rem;line-height:1.75;color:var(--ink);
+}
+.write textarea::placeholder{color:#BDAF9B}
+.write .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.write .count{font-size:.74rem;color:var(--muted)}
+.rec-btn{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper-3);font-size:.84rem;color:var(--ink-soft);transition:.2s}
+.rec-btn .dotrec{width:9px;height:9px;border-radius:50%;background:var(--terra)}
+.rec-btn[disabled]{opacity:.45}
+.rec-btn.recording{background:var(--terra);color:#fff;border-color:var(--terra)}
+.rec-btn.recording .dotrec{background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.audio-row{display:flex;align-items:center;gap:10px;background:var(--paper-3);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:6px}
+.audio-row audio{flex:1;height:34px}
+.audio-row .x{color:var(--muted);font-size:1.2rem;padding:2px 6px}
+
+.recorder{position:fixed;inset:0;z-index:60;background:rgba(35,32,27,.82);backdrop-filter:blur(10px);display:none;place-items:center;color:#fff;text-align:center}
+.recorder.on{display:grid;animation:fade .2s ease both}
+.recorder .ring{width:230px;height:230px;position:relative;display:grid;place-items:center}
+.recorder .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.recorder .ring .num{font-family:var(--serif);font-size:3.2rem;font-variant-numeric:tabular-nums}
+.recorder p{margin-top:18px;font-size:.95rem;color:#EDE4D4}
+.recorder .stop{margin-top:22px;padding:12px 30px;border-radius:999px;background:#fff;color:var(--ink);font-weight:600}
+
+.save{
+  width:100%;padding:16px;border-radius:999px;background:var(--ink);color:#FBF6EC;font-size:1.05rem;font-weight:600;
+  letter-spacing:.2px;box-shadow:0 14px 26px -16px rgba(35,32,27,.7);transition:transform .12s,opacity .2s,background .2s;
+  animation:rise .6s .18s cubic-bezier(.2,.8,.2,1) both;position:relative;overflow:hidden
+}
+.save:active{transform:scale(.985)}
+.save[disabled]{background:#CFC4B2;color:#FFFDF8;box-shadow:none;opacity:.9}
+.save .ink{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:translate(-50%,-50%) scale(0);animation:ink .7s ease-out forwards;pointer-events:none}
+@keyframes ink{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+.save-note{text-align:center;color:var(--muted);font-size:.78rem;margin-top:10px}
+
+/* ===== done / locked ===== */
+.done-wrap{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.done-head{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 20px;text-align:center}
+.stamp{width:76px;height:76px;border-radius:50%;border:1.5px solid var(--terra);display:grid;place-items:center;color:var(--terra);position:relative;animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.stamp::after{content:'';position:absolute;inset:5px;border:1px dashed rgba(180,73,46,.4);border-radius:50%}
+.stamp svg{width:30px;height:30px}
+.done-head h2{font-family:var(--serif);font-size:1.5rem;margin:4px 0 0;font-weight:700}
+.done-head p{color:var(--muted);font-size:.86rem;margin:0}
+.entry-card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.entry-card .photo{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--paper-3)}
+.entry-card .body{padding:20px 20px 18px}
+.entry-card .q{font-family:var(--serif);font-size:1.22rem;line-height:1.6;color:var(--ink-soft);margin:0 0 10px}
+.entry-card .a{font-family:var(--serif);font-size:1.35rem;line-height:1.75;margin:0;white-space:pre-wrap}
+.entry-card .meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.76rem;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.entry-card .meta .sep{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+.again{margin-top:16px;text-align:center;color:var(--muted);font-size:.84rem;line-height:1.8}
+.again b{color:var(--ink-soft);font-weight:600}
+
+.memory-card{margin-top:22px;border-radius:var(--r-lg);border:1px solid var(--line);background:linear-gradient(180deg,rgba(201,154,63,.10),rgba(255,252,246,.9));padding:18px 18px 16px;animation:rise .6s .1s cubic-bezier(.2,.8,.2,1) both}
+.memory-card .tag{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--gold);letter-spacing:.06em;margin-bottom:8px}
+.memory-card .tag::before{content:'';width:16px;height:1px;background:currentColor}
+.memory-card .q{font-family:var(--serif);font-size:1.05rem;color:var(--ink-soft);margin:0 0 6px}
+.memory-card .a{font-family:var(--serif);font-size:1.18rem;line-height:1.7;margin:0}
+.memory-card img{width:100%;border-radius:14px;margin-top:12px;aspect-ratio:16/10;object-fit:cover}
+
+/* ===== month ===== */
+.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:16px 2px 14px}
+.section-title h1{font-family:var(--serif);font-size:1.6rem;margin:0;font-weight:700}
+.section-title .sub{color:var(--muted);font-size:.8rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 10px;text-align:center}
+.stat b{display:block;font-family:var(--serif);font-size:1.5rem;line-height:1.2}
+.stat span{font-size:.72rem;color:var(--muted)}
+.stat.warm b{color:var(--terra)}
+
+.cal{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 12px 10px;box-shadow:var(--shadow)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 8px}
+.cal-head .m{font-family:var(--serif);font-size:1.15rem}
+.cal-head .nav{display:flex;gap:4px}
+.cal-head button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink-soft)}
+.cal-head button:active{background:var(--paper-3)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid .wd{text-align:center;font-size:.68rem;color:var(--muted);padding:6px 0}
+.day{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;font-size:.82rem;color:var(--ink-soft)}
+.day.empty{visibility:hidden}
+.day .d{font-variant-numeric:tabular-nums}
+.day .pip{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.day.written{background:var(--paper-3);color:var(--ink);font-weight:500}
+.day.written .pip{background:var(--terra)}
+.day.today{outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.day.today .pip{background:var(--ink)}
+.day.future{color:#C9BEAE}
+.day:active:not(.empty){transform:scale(.94)}
+.legend{display:flex;gap:16px;justify-content:center;color:var(--muted);font-size:.72rem;padding:12px 0 4px}
+.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-inline-end:5px}
+.month-note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px;line-height:1.9}
+.legend .w i{background:var(--terra)}.legend .t i{background:var(--ink);outline:1px solid var(--ink)}
+
+/* ===== year ===== */
+.year-hero{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 20px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+.year-hero::after{content:'';position:absolute;inset:8px;border:1px solid rgba(228,217,198,.7);border-radius:calc(var(--r-lg) - 8px);pointer-events:none}
+.year-hero .big{font-family:var(--serif);font-size:3.4rem;line-height:1;font-weight:700}
+.year-hero .lbl{color:var(--muted);font-size:.86rem;margin-top:6px}
+.year-hero .bar{height:8px;border-radius:999px;background:var(--paper-3);margin:18px 0 8px;overflow:hidden}
+.year-hero .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--terra),var(--gold));border-radius:999px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.year-hero .hint{font-size:.78rem;color:var(--muted)}
+.year-grid{margin-top:18px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 10px}
+.mrow{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.mrow:last-child{margin-bottom:0}
+.mlbl{width:44px;flex:none;font-size:.62rem;color:var(--muted);text-align:start;letter-spacing:-.02em}
+.mcells{flex:1;display:grid;grid-template-columns:repeat(31,1fr);gap:2.5px}
+.mcells i{display:block;aspect-ratio:1;border-radius:2px;background:#EADFCB}
+.mcells i.sp{background:transparent}
+.mcells i.on{background:var(--terra)}
+.mcells i.today{outline:1.4px solid var(--ink);outline-offset:1px}
+.book-btn{width:100%;margin-top:18px;padding:16px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--paper-2);display:flex;align-items:center;justify-content:space-between;font-weight:500;box-shadow:var(--shadow)}
+.book-btn small{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
+.book-btn .arrow{color:var(--terra);font-size:1.2rem}
+
+/* ===== tabbar ===== */
+.tabbar{
+  position:fixed;inset-inline:0;bottom:0;z-index:40;max-width:540px;margin:0 auto;
+  height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding:0 14px env(safe-area-inset-bottom);
+  display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
+  background:rgba(247,241,230,.86);backdrop-filter:blur(14px) saturate(1.1);border-top:1px solid var(--line);
+}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:.7rem;padding:8px 0;transition:color .2s}
+.tabbar button svg{width:23px;height:23px;stroke-width:1.6}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on .ind{width:16px;height:2px;border-radius:2px;background:var(--terra)}
+.tabbar .ind{width:16px;height:2px;border-radius:2px;background:transparent}
+
+/* ===== sheet ===== */
+.sheet-mask{position:fixed;inset:0;background:rgba(35,32,27,.45);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(2px)}
+.sheet-mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;inset-inline:0;bottom:0;z-index:71;max-width:540px;margin:0 auto;
+  background:var(--paper);border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:transform .34s cubic-bezier(.2,.9,.2,1);max-height:88dvh;overflow:auto;
+  box-shadow:0 -20px 60px -30px rgba(35,32,27,.5)
+}
+.sheet.on{transform:none}
+.sheet .grab{width:44px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 16px}
+.sheet h3{font-family:var(--serif);font-size:1.3rem;margin:0 0 4px}
+.sheet .sub{color:var(--muted);font-size:.82rem;margin:0 0 16px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.field:last-of-type{border-bottom:0}
+.field label{font-size:.95rem}
+.field .hint{display:block;color:var(--muted);font-size:.74rem;margin-top:2px}
+.field input[type=time]{font-family:var(--sans);font-size:1.05rem;border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:8px 12px}
+.btn-line{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper-2);font-size:.85rem}
+.btn-line.danger{color:var(--terra);border-color:rgba(180,73,46,.35)}
+.btn-fill{width:100%;padding:15px;border-radius:999px;background:var(--ink);color:#FBF6EC;font-weight:600;margin-top:16px}
+.day-sheet .entry-card{box-shadow:none}
+
+/* ===== onboarding ===== */
+.onboard{position:fixed;inset:0;z-index:90;background:var(--paper);display:none;overflow:auto}
+.onboard.on{display:block;animation:fade .3s ease both}
+.onboard .inner{max-width:460px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.ob-mark{display:flex;justify-content:center;margin:6px 0 18px}
+.ob-mark .ring{width:92px;height:92px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;position:relative}
+.ob-mark .ring::after{content:'';position:absolute;inset:8px;border-radius:50%;border:1px dashed rgba(35,32,27,.25)}
+.ob-mark .ring i{position:absolute;width:2.5px;height:34px;background:var(--terra);top:14px;border-radius:2px}
+.ob-mark .ring b{width:9px;height:9px;background:var(--ink);border-radius:50%;position:relative;z-index:2}
+.onboard h1{font-family:var(--serif);font-size:2rem;text-align:center;margin:0 0 6px;font-weight:700}
+.onboard .lead{text-align:center;color:var(--ink-soft);font-size:.95rem;line-height:1.85;margin:0 0 20px}
+.ob-step{display:none;flex:1;flex-direction:column}
+.ob-step.on{display:flex;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.ob-points{display:flex;flex-direction:column;gap:10px;margin:0 0 20px}
+.ob-points div{display:flex;gap:10px;align-items:flex-start;background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:.88rem;line-height:1.6}
+.ob-points b{display:block;font-weight:600;margin-bottom:2px}
+.ob-points .ic{color:var(--terra);flex:none;margin-top:2px}
+.ob-time{display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--paper-2);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.ob-time input{font-size:1.6rem;font-family:var(--serif);text-align:center;border:0;background:transparent;color:var(--ink)}
+.ob-time small{color:var(--muted);font-size:.78rem;text-align:center}
+.ob-next{width:100%;padding:16px;border-radius:999px;background:var(--ink);color:#FBF6EC;font-weight:600;font-size:1.02rem;margin-top:auto}
+.ob-skip{text-align:center;color:var(--muted);font-size:.82rem;padding:14px}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--terra);width:18px;border-radius:99px;transition:.3s}
+
+.toast{position:fixed;inset-inline:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px);z-index:80;display:flex;justify-content:center;pointer-events:none}
+.toast div{background:var(--ink);color:#FBF6EC;padding:11px 18px;border-radius:999px;font-size:.85rem;box-shadow:var(--shadow);animation:toastin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toastin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ===== print / book ===== */
+.print-root{display:none}
+@media print{
+  @page{size:A5;margin:0}
+  html,body{background:#fff !important;background-image:none !important}
+  body::before{display:none}
+  #app,.tabbar,.sheet,.sheet-mask,.onboard,.toast,.recorder{display:none !important}
+  .print-root{display:block !important}
+  .p-page{page-break-after:always;break-after:page;width:148mm;height:210mm;padding:16mm 15mm;position:relative;color:#1E1B16;font-family:'PlexAr',sans-serif;display:flex;flex-direction:column;box-sizing:border-box}
+  .p-page:last-child{page-break-after:auto;break-after:auto}
+  .p-date{font-size:8.5pt;color:#8B7F6D;letter-spacing:.04em}
+  .p-q{font-family:'Amiri',serif;font-size:13pt;line-height:1.6;margin:6mm 0 4mm;color:#3A342B}
+  .p-photo{width:100%;flex:1 1 auto;object-fit:cover;border-radius:2mm;min-height:0}
+  .p-noimg{flex:1 1 auto;display:grid;place-items:center;color:#C6BAA6;font-size:8pt;border:0.3mm dashed #D9CDB9;border-radius:2mm}
+  .p-text{font-family:'Amiri',serif;font-size:12.5pt;line-height:1.8;margin-top:4mm;white-space:pre-wrap}
+  .p-empty{font-family:'Amiri',serif;font-size:10pt;color:#B3A794;font-style:italic;margin-top:5mm}
+  .p-num{position:absolute;bottom:9mm;inset-inline:15mm;text-align:center;font-size:8pt;color:#A99D8A;border-top:0.2mm solid #EDE5D6;padding-top:2.5mm}
+  .p-cover{justify-content:center;align-items:center;text-align:center;background:#F7F1E6}
+  .p-cover .t{font-family:'Amiri',serif;font-size:42pt;font-weight:700;letter-spacing:0}
+  .p-cover .s{font-size:10pt;color:#7A6E5C;margin-top:4mm;letter-spacing:.1em}
+  .p-cover .rule{width:22mm;height:0.4mm;background:#C99A3F;margin:8mm auto}
+  .p-cover .y{font-family:'Amiri',serif;font-size:14pt;color:#3A342B}
+  .p-cover .c{position:absolute;bottom:16mm;inset-inline:15mm;font-size:8.5pt;color:#8B7F6D}
+  .p-intro{justify-content:center}
+  .p-intro .h{font-family:'Amiri',serif;font-size:18pt;margin-bottom:6mm}
+  .p-intro p{font-size:10pt;line-height:2;color:#3A342B;margin:0 0 4mm}
+  .p-intro .sig{margin-top:12mm;font-family:'Amiri',serif;font-size:11pt;color:#7A6E5C}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">دقيقة<span class="dot"></span></div>
+    <button class="gear" id="btn-settings" aria-label="الإعدادات">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.46V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 4.9 15a1.6 1.6 0 0 0-1.46-.97H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.46-1.05 1.6 1.6 0 0 0-.32-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 9 4.9a1.6 1.6 0 0 0 .97-1.46V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 .97 1.46 1.6 1.6 0 0 0 1.77-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.6 1.6 0 0 0 19.1 9c.13.6.66 1.05 1.27 1.05H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5.95z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="view active" id="view-today"></section>
+    <section class="view" id="view-month"></section>
+    <section class="view" id="view-year"></section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="today" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 8.2V12l2.6 1.6"/></svg>
+      <span>النهاردة</span><i class="ind"></i>
+    </button>
+    <button data-tab="month">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="5" width="16.8" height="15" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.6 10h16.8"/></svg>
+      <span>الشهر</span><i class="ind"></i>
+    </button>
+    <button data-tab="year">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.2h6.2c.9 0 1.3.5 1.3 1.3v13c0-.8-.5-1.3-1.3-1.3H4.5z"/><path d="M19.5 5.2h-6.2c-.9 0-1.3.5-1.3 1.3v13c0-.8.5-1.3 1.3-1.3h6.2z"/></svg>
+      <span>السنة</span><i class="ind"></i>
+    </button>
+  </nav>
+</div>
+
+<div class="onboard" id="onboard">
+  <div class="inner">
+    <div class="ob-step on" data-step="0">
+      <div class="ob-mark"><div class="ring"><i></i><b></b></div></div>
+      <h1>دقيقة</h1>
+      <p class="lead">كل يوم سؤال واحد، صورة واحدة،<br>وسطور قليلة. مفيش أكتر من كده.</p>
+      <div class="ob-points">
+        <div><span class="ic">✦</span><span><b>سؤال كل يوم</b>مكتوب بالمصري، عن يومك والناس اللي حواليك.</span></div>
+        <div><span class="ic">✦</span><span><b>صورة وسطر</b>أو فويس عشر ثواني، لو مش عايز تكتب.</span></div>
+        <div><span class="ic">✦</span><span><b>بعد سنة</b>تلاقي كتاب ٣٦٥ صفحة باسمك، جاهز للطبع.</span></div>
+      </div>
+      <button class="ob-next" data-ob="next">يلا نبدأ</button>
+    </div>
+    <div class="ob-step" data-step="1">
+      <div class="dots"><i class="on"></i><i></i></div>
+      <h1 style="font-size:1.7rem">إمتى تحب نفكّرك؟</h1>
+      <p class="lead" style="margin-bottom:18px">إشعار واحد بس في اليوم، في الوقت اللي تختاره.</p>
+      <div class="ob-time">
+        <input type="time" id="ob-time" value="21:00">
+        <small>تقدر تغيّره في أي وقت من الإعدادات</small>
+      </div>
+      <button class="ob-next" data-ob="next">تمام</button>
+      <div class="ob-skip" data-ob="skip">من غير إشعار دلوقتي</div>
+    </div>
+    <div class="ob-step" data-step="2">
+      <div class="dots"><i></i><i class="on"></i></div>
+      <h1 style="font-size:1.7rem">خلّينا نحطها على الشاشة</h1>
+      <p class="lead" style="margin-bottom:18px">عشان تفتحها من غير ما تدور عليها، وتشتغل من غير نت.</p>
+      <div class="ob-points">
+        <div><span class="ic">↓</span><span><b>من قائمة المتصفح</b>اضغط على «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</span></div>
+        <div><span class="ic">✦</span><span><b>وكل حاجة على جهازك</b>مفيش حساب ولا سيرفر. صورك وكلامك مش بيخرجوا من الموبايل.</span></div>
+      </div>
+      <button class="ob-next" data-ob="done">ابدأ أول دقيقة</button>
+    </div>
+  </div>
+</div>
+
+<div class="recorder" id="recorder">
+  <div>
+    <div class="ring">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/><circle id="rec-ring" cx="50" cy="50" r="45" fill="none" stroke="#C99A3F" stroke-width="3" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0"/></svg>
+      <div class="num" id="rec-num">١٠</div>
+    </div>
+    <p>بتسجّل… دقيقة واحدة بتحكيها</p>
+    <button class="stop" id="rec-stop">خلصت</button>
+  </div>
+</div>
+
+<div class="sheet-mask" id="sheet-mask"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheet-body"></div></div>
+<div class="toast" id="toast"></div>
+<div class="print-root" id="print-root"></div>
+
+<script>
+function _slicedToArray(t,n){return _arrayWithHoles(t)||_iterableToArrayLimit(t,n)||_unsupportedIterableToArray(t,n)||_nonIterableRest()}function _nonIterableRest(){throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}function _unsupportedIterableToArray(t,n){if(t){if("string"==typeof t)return _arrayLikeToArray(t,n);var r=Object.prototype.toString.call(t).slice(8,-1);return"Object"===r&&t.constructor&&(r=t.constructor.name),"Map"===r||"Set"===r?Array.from(t):"Arguments"===r||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(r)?_arrayLikeToArray(t,n):void 0}}function _arrayLikeToArray(t,n){(null==n||n>t.length)&&(n=t.length);for(var r=0,e=new Array(n);r<n;r++)e[r]=t[r];return e}function _iterableToArrayLimit(t,n){var r=null==t?null:"undefined"!=typeof Symbol&&t[Symbol.iterator]||t["@@iterator"];if(null!=r){var e,o,u=[],i=!0,a=!1;try{for(r=r.call(t);!(i=(e=r.next()).done)&&(u.push(e.value),!n||u.length!==n);i=!0);}catch(t){a=!0,o=t}finally{try{i||null==r.return||r.return()}finally{if(a)throw o}}return u}}function _arrayWithHoles(t){if(Array.isArray(t))return t}function _typeof(t){return _typeof="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t&&"function"==typeof Symbol&&t.constructor===Symbol&&t!==Symbol.prototype?"symbol":typeof t},_typeof(t)}!function(t,n){"object"===("undefined"==typeof exports?"undefined":_typeof(exports))&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n((t="undefined"!=typeof globalThis?globalThis:t||self).idbKeyval={})}(this,(function(t){"use strict";function n(t){return new Promise((function(n,r){t.oncomplete=t.onsuccess=function(){return n(t.result)},t.onabort=t.onerror=function(){return r(t.error)}}))}function r(t,r){var e=indexedDB.open(t);e.onupgradeneeded=function(){return e.result.createObjectStore(r)};var o=n(e);return function(t,n){return o.then((function(e){return n(e.transaction(r,t).objectStore(r))}))}}var e;function o(){return e||(e=r("keyval-store","keyval")),e}function u(t,r){return t.openCursor().onsuccess=function(){this.result&&(r(this.result),this.result.continue())},n(t.transaction)}t.clear=function(){var t=arguments.length>0&&void 0!==arguments[0]?arguments[0]:o();return t("readwrite",(function(t){return t.clear(),n(t.transaction)}))},t.createStore=r,t.del=function(t){var r=arguments.length>1&&void 0!==arguments[1]?arguments[1]:o();return r("readwrite",(function(r){return r.delete(t),n(r.transaction)}))},t.delMany=function(t){var r=arguments.length>1&&void 0!==arguments[1]?arguments[1]:o();return r("readwrite",(function(r){return t.forEach((function(t){return r.delete(t)})),n(r.transaction)}))},t.entries=function(){var t=arguments.length>0&&void 0!==arguments[0]?arguments[0]:o();return t("readonly",(function(r){if(r.getAll&&r.getAllKeys)return Promise.all([n(r.getAllKeys()),n(r.getAll())]).then((function(t){var n=_slicedToArray(t,2),r=n[0],e=n[1];return r.map((function(t,n){return[t,e[n]]}))}));var e=[];return t("readonly",(function(t){return u(t,(function(t){return e.push([t.key,t.value])})).then((function(){return e}))}))}))},t.get=function(t){var r=arguments.length>1&&void 0!==arguments[1]?arguments[1]:o();return r("readonly",(function(r){return n(r.get(t))}))},t.getMany=function(t){var r=arguments.length>1&&void 0!==arguments[1]?arguments[1]:o();return r("readonly",(function(r){return Promise.all(t.map((function(t){return n(r.get(t))})))}))},t.keys=function(){var t=arguments.length>0&&void 0!==arguments[0]?arguments[0]:o();return t("readonly",(function(t){if(t.getAllKeys)return n(t.getAllKeys());var r=[];return u(t,(function(t){return r.push(t.key)})).then((function(){return r}))}))},t.promisifyRequest=n,t.set=function(t,r){var e=arguments.length>2&&void 0!==arguments[2]?arguments[2]:o();return e("readwrite",(function(e){return e.put(r,t),n(e.transaction)}))},t.setMany=function(t){var r=arguments.length>1&&void 0!==arguments[1]?arguments[1]:o();return r("readwrite",(function(r){return t.forEach((function(t){return r.put(t[1],t[0])})),n(r.transaction)}))},t.update=function(t,r){var e=arguments.length>2&&void 0!==arguments[2]?arguments[2]:o();return e("readwrite",(function(e){return new Promise((function(o,u){e.get(t).onsuccess=function(){try{e.put(r(this.result),t),o(n(e.transaction))}catch(t){u(t)}}}))}))},t.values=function(){var t=arguments.length>0&&void 0!==arguments[0]?arguments[0]:o();return t("readonly",(function(t){if(t.getAll)return n(t.getAll());var r=[];return u(t,(function(t){return r.push(t.value)})).then((function(){return r}))}))},Object.defineProperty(t,"__esModule",{value:!0})}));
+
+// بنك ٣٦٥ سؤال — عربي مصري بسيط
+window.QUESTIONS = [
+"إيه أول حاجة جت في بالك أول ما فتحت عينك النهاردة؟",
+"إيه أحلى صوت سمعته النهاردة؟",
+"فيه ريحة حسّيت بيها النهاردة وافتكرتك بحاجة؟",
+"إيه الحاجة اللي شوفتها النهاردة ومش هتنساها؟",
+"إيه أحلى حاجة أكلتها النهاردة؟",
+"لو النهاردة كان ليه لون، كان هيبقى إيه؟",
+"إيه الحاجة الصغيرة اللي ضحّكتك النهاردة؟",
+"إيه أكتر حاجة تعبتك النهاردة؟",
+"إيه أول حاجة عملتها وأنت لسه صاحي؟",
+"إيه آخر حاجة عملتها قبل ما تقعد تقرا السؤال ده؟",
+"إيه الحاجة اللي كنت مستنيها النهاردة وحصلت؟",
+"إيه الحاجة اللي كنت مستنيها ومحصلتش؟",
+"إيه أحلى دقيقة في يومك؟",
+"لو ترجع ساعة واحدة من النهاردة، تختار إيه؟",
+"إيه اللي كنت عايز تقوله لحد النهاردة ومسكت نفسك؟",
+"مين أول واحد كلمته النهاردة، وقال إيه؟",
+"مين آخر واحد كلمته؟",
+"مين اللي كان نفسك يعدّي يومك معاه؟",
+"مين اللي وحشتك النهاردة؟",
+"مين اللي زعّلك النهاردة من غير ما يقصد؟",
+"مين اللي ساعدك النهاردة في حاجة صغيرة؟",
+"مين اللي ساعدته النهاردة؟",
+"إيه أحلى كلمة سمعتها النهاردة؟",
+"إيه الكلمة اللي كنت محتاج تسمعها ومسمعتهاش؟",
+"مين اللي فكرت فيه النهاردة من غير سبب؟",
+"إيه أصعب لحظة في الشيفت النهاردة؟",
+"مريض لسه في بالك؟ من غير أسماء، بس إيه اللي حصل؟",
+"إيه الحاجة اللي اتعلمتها النهاردة في الشغل؟",
+"إيه الحاجة اللي عملتها النهاردة وأنت متأكد إنها كانت صح؟",
+"إيه القرار اللي كنت متمني تاخده غير كده؟",
+"مين زميلك اللي وقف معاك النهاردة؟",
+"إيه الحاجة اللي خلتك تحس إنك نافع النهاردة؟",
+"إيه الحاجة اللي حسّيت فيها إنك لسه بتتعلم؟",
+"إيه أكتر حاجة غيّظتك في المستشفى النهاردة؟",
+"لو تقدر تغيّر حاجة واحدة في شغلك بكرة، تغيّر إيه؟",
+"إيه أحلى خبر سمعته عن مريض؟",
+"إيه الموقف اللي كنت عايز فيه حد يطبطب عليك؟",
+"إيه الحاجة اللي عملتها النهاردة من غير ما حد يطلبها؟",
+"مين الدكتور اللي نفسك تتعلم منه؟",
+"إيه الحاجة اللي وعدت نفسك تعملها بكرة؟",
+"إيه أكتر حاجة خلتك تفكر النهاردة؟",
+"إيه السؤال اللي محتار فيه اليومين دول؟",
+"إيه الحاجة اللي شغلّت دماغك وأنت في الطريق؟",
+"إيه الفكرة اللي رجعتلك تاني النهاردة؟",
+"لو تكتب حاجة على ورقة وتحرقها، هتكتب إيه؟",
+"إيه الحاجة اللي مضايقاك ومش عارف تقولها لحد؟",
+"إيه الحاجة اللي مبسوط منها ومش بتقولها لحد؟",
+"إيه أكتر حاجة إنت ممتن لها النهاردة؟",
+"مين اللي نفسك تشكره ومش لاقي طريقة؟",
+"إيه الحاجة اللي ربنا عوّضك عنها؟",
+"إيه الحاجة اللي كنت خايف منها وبقت عادية؟",
+"إيه أكتر حاجة فخور بيها في نفسك النهاردة؟",
+"إيه أطيب حاجة عملتها لحد من غير ما حد يعرف؟",
+"إيه الحاجة اللي نفسك تسامح نفسك عليها؟",
+"إيه الحاجة اللي نفسك تسامح حد عليها؟",
+"إيه اللي نفسك تقوله لنفسك من سنة فاتت؟",
+"إيه اللي نفسك تقوله لنفسك بعد سنة؟",
+"إيه أكتر حاجة بتحس إنها مضيعة وقتك؟",
+"إيه الحاجة اللي عايز تبدأها ومش بدأت؟",
+"إيه الحاجة اللي بدأتها وسيبتها؟",
+"إيه العادة اللي نفسك تكملها؟",
+"إيه العادة اللي نفسك تبطّلها؟",
+"إيه الحاجة اللي عملتها النهاردة وطلعت أسهل من اللي كنت متوقع؟",
+"إيه الحاجة اللي عملتها النهاردة وطلعت أصعب؟",
+"إيه أول حاجة هتعملها بكرة الصبح؟",
+"إيه الحاجة اللي هتخلي بكرة أحسن من النهاردة؟",
+"إيه اللي نفسك يحصل الأسبوع الجاي؟",
+"إيه اللي نفسك يحصل في السنة الجديدة؟",
+"إيه أكتر حاجة بتخاف تفقدها؟",
+"إيه الحاجة اللي لو رجعت بيك سنة، هتختارها تاني؟",
+"إيه القرار اللي غيّر مسارك؟",
+"إيه أكتر حاجة بتحبها في يومك؟",
+"إيه أكتر حاجة نفسك تغيّرها في يومك؟",
+"إيه الحاجة اللي بتعملها كل يوم ومش لازمة؟",
+"إيه الحاجة اللي بتعملها كل يوم ومش عارف تستغنى عنها؟",
+"إيه أحلى روتين عندك؟",
+"إيه الحاجة اللي بتخليك تحس إنك في البيت؟",
+"إيه الحاجة اللي بتخليك تحس إنك غريب؟",
+"إيه أكتر مكان بترتاح فيه؟",
+"إيه مكان نفسك تروحه ومش رحت؟",
+"إيه مكان نفسك ترجع له؟",
+"إيه أحلى رحلة فاكرها؟",
+"إيه الرحلة اللي نفسك تعملها السنة دي؟",
+"مين اللي نفسك تسافر معاه؟",
+"لو عندك يوم فاضي من كل حاجة، هتعمل إيه؟",
+"لو معاك ساعة زيادة كل يوم، هتعمل فيها إيه؟",
+"لو معاك فلوس زيادة الشهر ده، هتصرفها على إيه؟",
+"إيه الحاجة اللي بتشتريها وبتنسى إنك اشتريتها؟",
+"إيه أكتر حاجة بتحوش عشانها؟",
+"إيه الحاجة اللي نفسك تتعلمها؟",
+"إيه الحاجة اللي نفسك تتقنها؟",
+"إيه الحاجة اللي نفسك تعملها بإيدك؟",
+"إيه الحاجة اللي نفسك ترسمها؟",
+"إيه الحاجة اللي نفسك تكتبها؟",
+"إيه الحاجة اللي نفسك تغنيها؟",
+"لو تكتب كتاب، هيكون عن إيه؟",
+"لو تعمل فيلم عن حياتك، يبدأ منين؟",
+"إيه اللحظة اللي نفسك تعيشها تاني؟",
+"إيه اللحظة اللي نفسك تعدّي منها بسرعة؟",
+"إيه أكتر حاجة بتحبها في أية؟",
+"إيه الحاجة اللي روز عملتها النهاردة وضحّكتك؟",
+"إيه الحاجة اللي نفسك تعلّمها لروز؟",
+"إيه الحاجة اللي نفسك تورثها لروز؟",
+"إيه الحاجة اللي نفسك تكون موجودة عشانها؟",
+"إيه الحاجة اللي بتخاف إن روز تنسيها؟",
+"إيه الحكاية اللي هتحكيها لروز عن يومك؟",
+"إيه الحاجة اللي نفسك أية تطبخها النهاردة؟",
+"إيه الحاجة اللي بتعملها عشان حد تحبه ومش بياخد باله؟",
+"إيه الحاجة اللي نفسك حد يعملها لك من غير ما تطلب؟",
+"إيه أحلى حاجة حصلت في بيتك النهاردة؟",
+"إيه الحاجة اللي ناقصة في البيت؟",
+"إيه الصوت اللي في البيت بتحبه؟",
+"إيه الصوت اللي في الشارع بتكرهه؟",
+"إيه الحاجة اللي في الطريق بتخليك تبتسم؟",
+"إيه أكتر حاجة شفتها في الشارع واستغربت منها؟",
+"إيه الحاجة اللي خلتك تحس إن مصر بخير النهاردة؟",
+"إيه الحاجة اللي نفسك تتغير في البلد؟",
+"إيه أول حاجة هتشتريها لما تقبض؟",
+"إيه الحاجة اللي بتندم إنك اشتريتها؟",
+"إيه الحاجة اللي اشتريتها وطلعت أحلى من المتوقع؟",
+"إيه الحاجة اللي عندك من زمان ومش قادر ترميها؟",
+"إيه الحاجة اللي لو ضاعت هتزعل عليها؟",
+"إيه الهدية اللي فاكرها لحد الآن؟",
+"إيه الهدية اللي نفسك تديها لحد؟",
+"إيه أحلى مفاجأة حصلت لك؟",
+"إيه المفاجأة اللي نفسك تعملها لحد؟",
+"إيه الحاجة اللي كنت متأكد إنها هتحصل ومالهاش حاجة؟",
+"إيه الحاجة اللي حصلت ومكنتش متوقعها خالص؟",
+"إيه الصدفة اللي حصلت النهاردة؟",
+"إيه الرقم اللي شوفته النهاردة أكثر من مرة؟",
+"إيه الحاجة اللي كنت شايلها في جيبك النهاردة؟",
+"إيه الحاجة اللي نسيتها النهاردة؟",
+"إيه الحاجة اللي رجعت عشانها البيت؟",
+"إيه أكتر حاجة استخدمت الموبايل عشانها النهاردة؟",
+"إيه أول حاجة شوفتها على الموبايل الصبح؟",
+"إيه الحاجة اللي قريتها النهاردة ووقفت عندها؟",
+"إيه المقطع اللي شوفته النهاردة وخلّاك تفكر؟",
+"إيه الأغنية اللي سمعتها النهاردة أكتر من مرة؟",
+"إيه الأغنية اللي بتفتكرك بحاجة؟",
+"لو يومك كان أغنية، هتكون إيه؟",
+"إيه الحاجة اللي كنت خايف تبدأها النهاردة وعملتها؟",
+"إيه الحاجة اللي كنت مخطط تعملها ومحصلتش؟",
+"إيه الحاجة اللي عملتها النهاردة بدل اللي كنت ناوي تعمله؟",
+"إيه الحاجة اللي أجّلتها للأسف؟",
+"إيه الحاجة اللي خلصتها النهاردة وطلعت من دماغك؟",
+"إيه الحاجة اللي لسه شايلها في دماغك؟",
+"إيه أكتر حاجة بتفكر فيها قبل ما تنام؟",
+"إيه أول حاجة هتفكر فيها لما تصحى؟",
+"إيه الحلم اللي لسه فاكره؟",
+"إيه الحلم اللي نفسك تحلمه؟",
+"إيه أكتر حاجة بتخليك تقلق؟",
+"إيه أكتر حاجة بتخليك تهدى؟",
+"إيه الحاجة اللي بتعملها لما تكون مضايق؟",
+"إيه الحاجة اللي بتعملها لما تكون مبسوط؟",
+"إيه الحاجة اللي محتاج تعملها وأنت لوحدك؟",
+"إيه الحاجة اللي محتاج حد يعملها معاك؟",
+"مين اللي بتحب تقعد معاه من غير كلام؟",
+"مين اللي بتحس إنه بيفهمك من غير ما تتكلم؟",
+"مين اللي نفسك تعتذر له؟",
+"مين اللي نفسك تسمع منه كلمة حلوة؟",
+"مين اللي نفسك تسأل عليه؟",
+"مين اللي مفتقد مكانه؟",
+"مين اللي نفسك تشوفه قريب؟",
+"إيه الحاجة اللي نفسك تقولها لأمك؟",
+"إيه الحاجة اللي نفسك تقولها لأبوك؟",
+"إيه الحاجة اللي نفسك تقولها لأية؟",
+"إيه الحاجة اللي نفسك تقولها لروز؟",
+"إيه الحاجة اللي نفسك تقولها لصاحبك؟",
+"إيه الحاجة اللي نفسك تقولها لنفسك؟",
+"إيه أحلى حاجة قالها لك حد قريب؟",
+"إيه أحلى حاجة قلتها لحد قريب؟",
+"إيه الحاجة اللي خلتك تحس إنك محبوب النهاردة؟",
+"إيه الحاجة اللي خلتك تحس إنك لوحدك النهاردة؟",
+"إيه الحاجة اللي حسّيت فيها إن حد فاهمنك؟",
+"إيه الموقف اللي كنت محتاج فيه حد يسندك؟",
+"إيه الموقف اللي سندت فيه حد؟",
+"إيه الحاجة اللي كنت عايز تشاركها ومشاركتهاش؟",
+"إيه الحاجة اللي شاركتها مع حد النهاردة؟",
+"إيه الصورة اللي نفسك تاخدها؟",
+"إيه الصورة اللي شوفتها النهاردة في دماغك؟",
+"لو تصوّر النهاردة بصورة واحدة، هتكون إيه؟",
+"إيه الحاجة اللي نفسك تحتفظ بيها من النهاردة؟",
+"إيه الحاجة اللي نفسك تنسى النهاردة؟",
+"إيه اللي هيفضل معاك من النهاردة بعد سنة؟",
+"إيه اللي هتضحك عليه من النهاردة بعد سنة؟",
+"إيه اللي هتفتقده من النهاردة بعد سنة؟",
+"إيه الحاجة اللي كانت صعبة الصبح وبقت سهلة بالليل؟",
+"إيه الحاجة اللي كانت سهلة الصبح وبقت صعبة؟",
+"إيه أكتر حاجة غيّرت مودك النهاردة؟",
+"إيه الحاجة اللي خلتك تبطّل تفكير؟",
+"إيه الحاجة اللي خلتك تبدأ تفكير؟",
+"إيه أكتر حاجة شكرت ربنا عليها النهاردة؟",
+"إيه الحاجة اللي صليت عشانها؟",
+"إيه الدعوة اللي قلتها النهاردة؟",
+"إيه الحاجة اللي خفت منها وخابت؟",
+"إيه الحاجة اللي طلعت أحسن من اللي كنت خايف منه؟",
+"إيه أكتر حاجة اتعبت فيها النهاردة من غير مقابل؟",
+"إيه الحاجة اللي تعبت فيها وجابت نتيجتها؟",
+"امتى حسّيت النهاردة إن الوقت جري؟",
+"امتى حسّيت إن الوقت واقف؟",
+"إيه اللي كنت بتعمله الساعة ١٢ الضهر؟",
+"وصف يومك في تلات كلمات.",
+"إيه أكتر كلمة قلتها النهاردة؟",
+"إيه الكلمة اللي سمعتها كتير النهاردة؟",
+"مين الشخص اللي شفته النهاردة ومش شايفه كتير؟",
+"إيه أول حاجة هتقولها لما حد يسألك يومك كان إيه؟",
+"لو حد سألك «إيه أخبارك؟» بجد، هتجاوب إيه؟",
+"إيه الحاجة اللي كنت محتاج تسمعها الصبح؟",
+"إيه الحاجة اللي نفسك تسمعها قبل ما تنام؟",
+"إيه أكتر حاجة ضحّكتك لحد ما دمعت؟",
+"إيه أكتر حاجة قهرتك؟",
+"إيه الموقف اللي كنت عايز تختفي فيه؟",
+"إيه الموقف اللي نفسك تعيده؟",
+"إيه أكتر حاجة حسّيت فيها بالفخر من غير ما تقولها؟",
+"إيه الحاجة اللي عملتها النهاردة وانت مش مقتنع بيها؟",
+"إيه الحاجة اللي عملتها النهاردة وانت متأكد منها؟",
+"إيه القرار الصغير اللي غيّر يومك؟",
+"إيه القرار الكبير اللي شغل بالك؟",
+"لو تقدر ترسل رسالة لليوم ده بعد سنين، هتقول إيه؟",
+"لو تقدر تسمع رسالة من نفسك بعد سنين، هتكون عن إيه؟",
+"إيه الحاجة اللي نفسك تفضفض فيها؟",
+"إيه الحاجة اللي نفسك تكتمها؟",
+"إيه الحاجة اللي كنت عايز حد يسألك عنها النهاردة؟",
+"إيه الحاجة اللي نفسك حد ما يسألكش عنها؟",
+"إيه أكتر حاجة عملتها النهاردة بشغف؟",
+"إيه أكتر حاجة عملتها النهاردة وأنا مش طايقها؟",
+"إيه أحلى حاجة شوفتها في وش حد النهاردة؟",
+"إيه الحاجة اللي شوفتها في المراية النهاردة؟",
+"إيه الحاجة اللي نفسك تغيّرها في شكلك؟",
+"إيه الحاجة اللي بتحبها في شكلك؟",
+"إيه الحاجة اللي الناس بتقولها عليك وانت مش مقتنع؟",
+"إيه الحاجة اللي نفسك الناس تعرفها عنك؟",
+"إيه الحاجة اللي نفسك الناس ما تعرفهاش؟",
+"إيه أكتر حاجة بتخليك تحس إنك كبير؟",
+"إيه أكتر حاجة بتخليك تحس إنك لسه صغير؟",
+"إيه الحاجة اللي كنت بتعملها زمان ومش بتعملها دلوقتي؟",
+"إيه الحاجة اللي بقت عادة ومش فاكر إمتى بدأت؟",
+"إيه الحاجة اللي كنت خايف منها وأنت صغير وبقت تضحك؟",
+"إيه الحاجة اللي كنت بتحبها وأنت صغير ولسه بتحبها؟",
+"مين صاحبك من أيام المدرسة اللي لسه فاكره؟",
+"إيه أول حاجة اشتريتها بفلوسك؟",
+"إيه أول شيفت لسه فاكره؟",
+"إيه أول مرة وقفت فيها قدام مريض لوحدك؟",
+"إيه الموقف اللي اتعلّمت منه أكتر من أي محاضرة؟",
+"إيه الغلطة اللي بتفتكرها لحد الآن؟",
+"إيه الحاجة اللي لو رجعت هتعملها غير كده؟",
+"إيه الحاجة اللي مش هتغيّرها لو رجع بك الزمن؟",
+"إيه النصيحة اللي سمعتها ومش فهمتها غير بعد سنين؟",
+"إيه النصيحة اللي نفسك تديها لحد؟",
+"إيه الحاجة اللي كنت فاكرها مستحيلة وحصلت؟",
+"إيه الحاجة اللي لسه بتخاف تحلم بيها؟",
+"إيه الحاجة اللي نفسك تحققها قبل نهاية السنة؟",
+"إيه الحاجة اللي نفسك تحققها قبل ما تكمل ٣٠؟",
+"إيه الحاجة اللي عايز تفتخر بيها بعد سنين؟",
+"إيه الحاجة اللي نفسك الناس تقولها عنك؟",
+"إيه الحاجة اللي بتخليك تحس إنك في مكانك الصح؟",
+"إيه الحاجة اللي بتخليك تحس إنك في المكان الغلط؟",
+"إيه أكتر حاجة بتخليك تشتغل؟",
+"إيه أكتر حاجة بتخليك تتعب من الشغل؟",
+"لو سيبت الطب بكرة، هتعمل إيه؟",
+"لو الشغل مكانش فيه تعب، كان هيبقى أحلى؟",
+"إيه الحاجة اللي بتخليك تحب الطب؟",
+"إيه الحاجة اللي بتخليك تكره الطب ساعات؟",
+"إيه الموقف اللي فكرت فيه إنك تسيب الشغل؟",
+"إيه الموقف اللي خلاك تفتخر إنك دكتور؟",
+"إيه أكتر حاجة نفسك تحسنها في نفسك كدكتور؟",
+"إيه أحلى تعليق سمعته من مريض؟",
+"إيه أكتر حاجة خافت منها في شيفت؟",
+"إيه الحاجة اللي عملتها النهاردة بأقل مجهود؟",
+"إيه الحاجة اللي عملتها النهاردة بمجهود كبير؟",
+"إيه أكتر حاجة استنزفت طاقتك النهاردة؟",
+"إيه الحاجة اللي رجّعتلك طاقتك النهاردة؟",
+"إيه أحلى حاجة في الفجر؟",
+"إيه أحلى حاجة في المغرب؟",
+"إيه أحلى حاجة في الليل؟",
+"إيه أكتر حاجة بتحبها في القهوة؟",
+"إيه أكتر حاجة بتحبها في الشاي؟",
+"إيه الأكلة اللي نفسك تاكلها دلوقتي؟",
+"إيه الأكلة اللي بتفتكرك بالبيت؟",
+"إيه الأكلة اللي بتفتكرك بالشيفت؟",
+"مين اللي بيتقن حاجة بتاكلها وبتتمنى تتعلمها منه؟",
+"إيه أكتر حاجة بتعملها في المطبخ؟",
+"إيه أحلى حاجة شربتها النهاردة؟",
+"إيه الحاجة اللي نفسك تجربها ومجربتهاش؟",
+"إيه الحاجة اللي جربتها وندمت؟",
+"إيه الحاجة اللي كنت خايف تجربها وطلعت حلوة؟",
+"إيه الحاجة اللي لسه بتفكر تجربها؟",
+"إيه أحلى حاجة في القاهرة؟",
+"إيه أكتر حاجة بتضايقك في القاهرة؟",
+"إيه أحلى حاجة في الفيوم؟",
+"إيه أكتر حاجة بتوحشك في الفيوم لما تكون في القاهرة؟",
+"إيه أكتر حاجة بتحبها في المشوار؟",
+"إيه أكتر حاجة بتكرهها في المشوار؟",
+"مين اللي بتقابله في المشوار كل يوم؟",
+"إيه الحاجة اللي بتحصل في الميكروباص وبتضحكك؟",
+"إيه أكتر حاجة بتفكر فيها وأنت في الطريق؟",
+"إيه الحاجة اللي نفسك تعملها في الطريق بدل ما تتفرج على الموبايل؟",
+"إيه الحاجة اللي شوفتها من شباك الميكروباص النهاردة؟",
+"إيه الحاجة اللي نفسك تقولها للسواق؟",
+"إيه الحاجة اللي حسّيت بيها وأنت راجع البيت؟",
+"إيه أول حاجة بتعملها لما تدخل البيت؟",
+"إيه أول حاجة روز بتعملها لما تشوفك؟",
+"إيه الحاجة اللي نفسك تعملها مع روز بكرة؟",
+"إيه الحاجة اللي نفسك تعملها مع أية بكرة؟",
+"إيه الحاجة اللي نفسك تعملها لوحدك بكرة؟",
+"إيه الحاجة اللي نفسك تعملها مع صحابك بكرة؟",
+"إيه آخر مرة قعدت مع صحابك وقعدتوا تضحكوا؟",
+"مين صاحبك اللي نفسك تكلمه النهاردة؟",
+"مين صاحبك اللي بيتصل بيك في الوقت الصح؟",
+"إيه الحاجة اللي نفسك تشكر فيها صاحبك؟",
+"إيه الحاجة اللي نفسك تقولها لحد من غير ما تجرحه؟",
+"إيه الحاجة اللي نفسك حد يقولها لك بصراحة؟",
+"إيه أكتر حاجة بتخليك تحس إنك مرتاح مع حد؟",
+"إيه أكتر حاجة بتخليك تحس إنك مش مرتاح مع حد؟",
+"مين اللي بتحب تسمع صوته؟",
+"مين اللي بتحب تشوف وشه؟",
+"مين اللي نفسك تعرف أخباره؟",
+"مين اللي نفسك تساعده في حاجة؟",
+"إيه الحاجة اللي عملتها النهاردة لروز؟",
+"إيه الحاجة اللي نفسك تعملها لروز بكرة؟",
+"إيه الحاجة اللي نفسك تقولها لأية عن يومك؟",
+"إيه الحاجة اللي نفسك تسمعها من أية؟",
+"إيه الحاجة اللي خلتك تحس إنك أب؟",
+"إيه الحاجة اللي نفسك تتعلمها عشان تبقى أب أحسن؟",
+"إيه الحاجة اللي نفسك تعملها كعيلة بكرة؟",
+"إيه أحلى حاجة عملتوها كعيلة الفترة اللي فاتت؟",
+"إيه الحاجة اللي نفسك ترجع تعملوها كعيلة؟",
+"فكرني بحاجة صغيرة عملها حد معاك ومش هتنساها.",
+"اكتب حاجة نفسك تقولها للدكتور اللي أنت عليه.",
+"اكتب حاجة نفسك تقولها للمريض اللي فاكرك.",
+"إيه اللي كان في دماغك وأنت ماشي في الكوريدور؟",
+"إيه اللي خلاك تبطّل تفكير في الشغل النهاردة؟",
+"إيه الحاجة اللي خلتك تفتح الموبايل وتقفله على طول؟",
+"إيه الحاجة اللي نفسك تشتريها لنفسك؟",
+"إيه الحاجة اللي نفسك تشتريها لروز؟",
+"إيه الحاجة اللي نفسك تشتريها للبيت؟",
+"إيه أكتر حاجة ضيّعت وقتك النهاردة؟",
+"إيه أكتر حاجة استثمرت وقتك فيها النهاردة؟",
+"إيه الحاجة اللي لو عملتها كل يوم هتفرق معاك؟",
+"إيه الحاجة اللي لو بطلتها كل يوم هتفرق معاك؟",
+"إيه أول حاجة نفسك تتعلمها في الطب السنة دي؟",
+"إيه الحاجة اللي حسّيت إنك محتاج تراجعها؟",
+"إيه الحالة اللي شوفتها النهاردة وعلّمتك حاجة؟",
+"إيه الحالة اللي نفسك تشوفها تاني بعد ما تبقى أفهم؟",
+"إيه أكتر حاجة نفسك تبقى شاطر فيها؟",
+"إيه الحاجة اللي عملتها النهاردة وخلّتك تحس إنك كبرت؟",
+"إيه الحاجة اللي حسّيت فيها إنك لسه بتغلط؟",
+"إيه أكتر حاجة نفسك تعتذر عنها؟",
+"إيه أكتر حاجة نفسك تسامح فيها؟",
+"لو يومك ده هيتحكي في كتاب، هيكون عنوانه إيه؟",
+"إيه الجملة اللي هتفتكرها من النهاردة؟",
+"إيه الحاجة اللي نفسك تكتبها بشكل أحسن؟",
+"إيه الحاجة اللي نفسك تقولها بصوت عالي؟",
+"إيه الحاجة اللي نفسك تسيبها للصمت؟",
+"إيه أكتر حاجة حسّيت بيها إن الدنيا صغيرة؟",
+"إيه أكتر حاجة حسّيت بيها إن الدنيا كبيرة؟",
+"إيه أكتر حاجة نفسك تعملها قبل ما تنام؟",
+"إيه أكتر حاجة نفسك تصحى عليها بكرة؟",
+"إيه أحلى حاجة في يوم الشيفت؟",
+"إيه أحلى حاجة في يوم الأجازة؟",
+"إيه أحلى حاجة في يوم الجمعة؟",
+"إيه أحلى حاجة في أول الشهر؟",
+"إيه أحلى حاجة في آخر الليل؟",
+"إيه الحاجة اللي نفسك تقولها لروز لما تقرا الكتاب ده؟",
+"إيه الحاجة اللي نفسك تقولها لنفسك وأنت بتقرا الكتاب ده؟"
+];
+
+/* دقيقة — تطبيق يومي: سؤال + صورة + سطر. كل حاجة على الجهاز. */
+(function () {
+'use strict';
+
+const store = window.idbKeyval;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const ar = n => String(n).replace(/[0-9]/g, d => AR_DIGITS[+d]);
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const WEEK = ['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DAY_MS = 86400000;
+
+const pad = n => (n < 10 ? '0' + n : '' + n);
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fromKey = k => { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const todayKey = () => keyOf(new Date());
+const diffDays = (a, b) => Math.round((startOfDay(b) - startOfDay(a)) / DAY_MS);
+const longDate = d => WEEK[d.getDay()] + ' ' + ar(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + ar(d.getFullYear());
+const shortDate = d => ar(d.getDate()) + ' ' + MONTHS[d.getMonth()];
+
+/* ---------- state ---------- */
+let S = { reminder: '21:00', notify: false, start: todayKey(), onboarded: false };
+let entry = null;          // entry of today
+let photoBlob = null, audioBlob = null, audioUrl = null, photoUrl = null;
+let monthCursor = new Date();
+let rec = null, recStream = null, recTimer = null, recChunks = [], recLeft = 10;
+let deferredInstall = null;
+
+/* ---------- question pick ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const permCache = {};
+function permutation(cycle) {
+  if (permCache[cycle]) return permCache[cycle];
+  const rnd = mulberry32(0x9E3779B1 ^ (cycle * 2654435761));
+  const a = Array.from({ length: 365 }, (_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (cycle === 0) { const k = a.indexOf(0); [a[0], a[k]] = [a[k], a[0]]; }
+  permCache[cycle] = a;
+  return a;
+}
+function questionFor(dateKey) {
+  const n = diffDays(fromKey(S.start), fromKey(dateKey));
+  const i = n < 0 ? 0 : n;
+  const cycle = Math.floor(i / 365), day = i % 365;
+  const q = window.QUESTIONS[permutation(cycle)[day]];
+  return { text: q, index: i, cycle: cycle };
+}
+
+/* ---------- storage ---------- */
+const E = k => 'e:' + k, P = k => 'p:' + k, A = k => 'a:' + k;
+async function loadSettings() {
+  try { const v = await store.get('settings'); if (v) S = Object.assign(S, v); } catch (e) {}
+  if (!S.start) S.start = todayKey();
+}
+async function saveSettings() { try { await store.set('settings', S); } catch (e) {} }
+async function getEntry(k) { try { return await store.get(E(k)) || null; } catch (e) { return null; } }
+async function allEntries() {
+  try { const ks = await store.keys(); const out = []; for (const k of ks) if (typeof k === 'string' && k.startsWith('e:')) { const v = await store.get(k); if (v) out.push(v); } return out.sort((a, b) => a.date < b.date ? -1 : 1); } catch (e) { return []; }
+}
+
+/* ---------- tiny ui ---------- */
+function toast(msg) {
+  const t = $('#toast'); t.innerHTML = ''; const d = document.createElement('div'); d.textContent = msg; t.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; }, 2200);
+  setTimeout(() => { t.innerHTML = ''; }, 2600);
+}
+function sheet(html) {
+  $('#sheet-body').innerHTML = html;
+  $('#sheet-mask').classList.add('on'); $('#sheet').classList.add('on');
+}
+function closeSheet() { $('#sheet-mask').classList.remove('on'); $('#sheet').classList.remove('on'); }
+$('#sheet-mask').addEventListener('click', closeSheet);
+
+function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) {} }
+
+/* ---------- photo ---------- */
+function downscale(blob, maxDim, quality) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      let { width: w, height: h } = img;
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      w = Math.round(w * scale); h = Math.round(h * scale);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => resolve(b || blob), 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(blob); };
+    img.src = url;
+  });
+}
+
+/* ---------- today view ---------- */
+async function renderToday() {
+  const k = todayKey();
+  const q = questionFor(k);
+  entry = await getEntry(k);
+  const v = $('#view-today');
+  if (entry && entry.locked) return renderDone(v, entry, q);
+  v.innerHTML = `
+    <div class="datechip"><b>${longDate(new Date())}</b><span class="rule"></span><span>يوم ${ar(q.index + 1)}</span></div>
+    <div class="qcard">
+      <div class="orn"><span></span><i>سؤال اليوم</i><span></span></div>
+      <p class="qtext">${q.text}</p>
+      <p class="qhint">دقيقة واحدة، وخلاص</p>
+    </div>
+    <div class="composer">
+      <div class="photo-slot" id="photo-slot">
+        <div class="ph">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h1.6l1.2-1.7h6.4L16.4 6H18a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
+          <small>صوّر حاجة من يومك</small>
+        </div>
+      </div>
+      <div class="write">
+        <textarea id="txt" maxlength="180" placeholder="سطر واحد بس… إيه اللي في دماغك؟"></textarea>
+        <div class="foot">
+          <span class="count" id="count">٠ / ١٨٠</span>
+          <button class="rec-btn" id="rec-btn"><span class="dotrec"></span> فويس ١٠ ثواني</button>
+        </div>
+        <div id="audio-slot"></div>
+      </div>
+      <button class="save" id="save" disabled>خلّصت دقيقة النهاردة</button>
+      <div class="save-note" id="save-note">صورة + سطر، أو صورة + فويس</div>
+    </div>`;
+
+  photoBlob = null; audioBlob = null; photoUrl = null; audioUrl = null;
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file'; fileInput.accept = 'image/*'; fileInput.style.display = 'none';
+  document.body.appendChild(fileInput);
+
+  const slot = $('#photo-slot');
+  slot.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    slot.innerHTML = '<div class="pulse"></div>';
+    const small = await downscale(f, 1440, 0.82);
+    photoBlob = small;
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photoUrl = URL.createObjectURL(small);
+    slot.classList.add('has');
+    slot.innerHTML = `<img src="${photoUrl}" alt="صورة اليوم"><span class="retake">تغيير الصورة</span>`;
+    haptic(10); refreshSave();
+    fileInput.value = '';
+  });
+
+  const txt = $('#txt'), count = $('#count');
+  txt.addEventListener('input', () => {
+    count.textContent = txt.value.length ? ar(txt.value.length) + ' حرف' : 'سطر واحد بس';
+    txt.style.height = 'auto'; txt.style.height = Math.min(180, txt.scrollHeight) + 'px';
+    refreshSave();
+  });
+
+  $('#rec-btn').addEventListener('click', startRec);
+  $('#save').addEventListener('click', () => trySave(q));
+  refreshSave();
+
+  const mem = await memoryEntry();
+  if (mem) {
+    const holder = document.createElement('div');
+    holder.innerHTML = memoryCard(mem);
+    $('.composer').appendChild(holder.firstElementChild);
+    await fillMemory();
+  }
+}
+
+function refreshSave() {
+  const txt = $('#txt');
+  if (!txt) return;
+  const has = (txt.value.trim().length > 0) || !!audioBlob;
+  const btn = $('#save');
+  if (!btn) return;
+  btn.disabled = !has;
+  const note = $('#save-note');
+  if (note) note.textContent = has && !photoBlob ? 'لسه محتاج صورة عشان اليوم يكتمل' : 'صورة + سطر، أو صورة + فويس';
+}
+
+function audioPlayer(url) {
+  return `<div class="audio-row"><audio controls src="${url}" preload="metadata"></audio><button class="x" data-drop-audio>✕</button></div>`;
+}
+
+/* ---------- recorder ---------- */
+async function startRec() {
+  if (rec) return;
+  try {
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    toast('الميكروفون مقفول — افتح الإذن من إعدادات المتصفح');
+    return;
+  }
+  recChunks = []; recLeft = 10;
+  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+  rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined);
+  rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = finishRec;
+  rec.start();
+  $('#recorder').classList.add('on');
+  $('#rec-num').textContent = ar(10);
+  const ring = $('#rec-ring'); ring.style.strokeDashoffset = 0;
+  const t0 = Date.now();
+  recTimer = setInterval(() => {
+    const el = (Date.now() - t0) / 1000;
+    recLeft = Math.max(0, 10 - el);
+    $('#rec-num').textContent = ar(Math.ceil(recLeft));
+    ring.style.strokeDashoffset = 283 * (1 - Math.min(1, el / 10));
+    if (el >= 10) stopRec();
+  }, 100);
+  haptic(16);
+}
+function stopRec() {
+  if (!rec) return;
+  clearInterval(recTimer); recTimer = null;
+  try { rec.stop(); } catch (e) {}
+  try { recStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  $('#recorder').classList.remove('on');
+}
+function finishRec() {
+  const type = (rec && rec.mimeType) || 'audio/webm';
+  const blob = new Blob(recChunks, { type });
+  rec = null;
+  if (blob.size < 1200) { toast('التسجيل قصير جدًا، جرّب تاني'); return; }
+  audioBlob = blob;
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = URL.createObjectURL(blob);
+  const slot = $('#audio-slot'); if (slot) slot.innerHTML = audioPlayer(audioUrl);
+  const btn = $('#rec-btn'); if (btn) { btn.classList.remove('recording'); btn.innerHTML = '<span class="dotrec"></span> سجّل تاني'; }
+  haptic(12); refreshSave();
+}
+$('#rec-stop').addEventListener('click', stopRec);
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-drop-audio]')) {
+    audioBlob = null; if (audioUrl) URL.revokeObjectURL(audioUrl); audioUrl = null;
+    const slot = $('#audio-slot'); if (slot) slot.innerHTML = '';
+    const btn = $('#rec-btn'); if (btn) btn.innerHTML = '<span class="dotrec"></span> فويس ١٠ ثواني';
+    refreshSave();
+  }
+});
+
+/* ---------- save ---------- */
+function trySave(q) {
+  const txt = ($('#txt') && $('#txt').value.trim()) || '';
+  if (!photoBlob) {
+    sheet(`<h3>من غير صورة؟</h3><p class="sub">الصورة جزء من دقيقة النهاردة، بس لو مش قادر تصوّر دلوقتي ينفع نحفظ كده.</p>
+      <button class="btn-fill" id="save-anyway">احفظ من غير صورة</button>
+      <div style="text-align:center;padding:14px"><button class="btn-line" id="go-photo">هصوّر دلوقتي</button></div>`);
+    $('#save-anyway').onclick = () => { closeSheet(); commit(q, txt); };
+    $('#go-photo').onclick = () => { closeSheet(); const s = $('#photo-slot'); if (s) s.click(); };
+    return;
+  }
+  commit(q, txt);
+}
+
+async function commit(q, txt) {
+  const k = todayKey();
+  const btn = $('#save');
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    const ink = document.createElement('span'); ink.className = 'ink';
+    ink.style.left = (r.width / 2) + 'px'; ink.style.top = (r.height / 2) + 'px';
+    ink.style.width = ink.style.height = '14px'; btn.appendChild(ink);
+  }
+  haptic([10, 30, 12]);
+  const e = {
+    date: k, qi: q.index, q: q.text, text: txt,
+    hasPhoto: !!photoBlob, hasAudio: !!audioBlob,
+    at: Date.now(), locked: true
+  };
+  try {
+    if (photoBlob) await store.set(P(k), photoBlob);
+    if (audioBlob) await store.set(A(k), audioBlob);
+    await store.set(E(k), e);
+  } catch (err) { toast('مش قادر أحفظ — مساحة الجهاز ممكن تكون مليانة'); return; }
+  await new Promise(r => setTimeout(r, 420));
+  renderToday();
+  toast('اتقفلت النهاردة ✦ شوفك بكرة');
+  scheduleNotification();
+}
+
+async function renderDone(v, e, q) {
+  const p = await store.get(P(e.date)).catch(() => null);
+  const a = await store.get(A(e.date)).catch(() => null);
+  const purl = p ? URL.createObjectURL(p) : null;
+  const aurl = a ? URL.createObjectURL(a) : null;
+  const at = new Date(e.at || Date.now());
+  const mem = await memoryEntry();
+  v.innerHTML = `
+    <div class="done-wrap">
+      <div class="done-head">
+        <div class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg></div>
+        <h2>خلصت النهاردة</h2>
+        <p>${longDate(new Date())} · الساعة ${ar(at.getHours())}:${ar(pad(at.getMinutes()))}</p>
+      </div>
+      <div class="entry-card">
+        ${purl ? `<img class="photo" src="${purl}" alt="صورة اليوم">` : ''}
+        <div class="body">
+          <p class="q">${e.q}</p>
+          ${e.text ? `<p class="a">${escapeHtml(e.text)}</p>` : ''}
+          ${aurl ? `<div style="margin-top:12px">${audioPlayer(aurl).replace('✕', '')}</div>` : ''}
+          <div class="meta"><span>يوم ${ar(e.qi + 1)}</span><span class="sep"></span><span>${e.hasPhoto ? 'فيه صورة' : 'من غير صورة'}</span></div>
+        </div>
+      </div>
+      <div class="again">السؤال الجاي <b>بكرة الصبح</b>.<br>متقلقش لو فاتك يوم، الكتاب بيكمّل بنفسه.</div>
+      ${mem ? memoryCard(mem, purl2 => '') : ''}
+    </div>`;
+  if (mem) await fillMemory();
+}
+
+
+async function fillMemory() {
+  const box = document.querySelector('.memory-card');
+  if (!box || box.dataset.filled) return;
+  const k = box.dataset.date;
+  if (!k) return;
+  box.dataset.filled = '1';
+  const mp = await store.get(P(k)).catch(() => null);
+  if (mp) { const u = URL.createObjectURL(mp); const img = document.createElement('img'); img.src = u; img.alt = 'صورة من سنة'; box.appendChild(img); }
+  const ma = await store.get(A(k)).catch(() => null);
+  if (ma) { const u = URL.createObjectURL(ma); const au = document.createElement('audio'); au.controls = true; au.src = u; au.style.width = '100%'; au.style.marginTop = '10px'; box.appendChild(au); }
+}
+
+function memoryCard(m) {
+  return `<div class="memory-card" data-date="${m.date}">
+    <div class="tag">النهاردة من سنة</div>
+    <p class="q">${m.q}</p>
+    ${m.text ? `<p class="a">${escapeHtml(m.text)}</p>` : ''}
+  </div>`;
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function memoryEntry() {
+  const t = new Date();
+  for (let y = 1; y <= 6; y++) {
+    const d = new Date(t.getFullYear() - y, t.getMonth(), t.getDate());
+    const e = await getEntry(keyOf(d));
+    if (e) return e;
+  }
+  return null;
+}
+
+/* ---------- month ---------- */
+const CAL_WEEK = ['السبت','الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+async function renderMonth() {
+  const v = $('#view-month');
+  const cur = monthCursor, y = cur.getFullYear(), m = cur.getMonth();
+  const first = new Date(y, m, 1);
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const offset = (first.getDay() + 1) % 7;
+  const all = await allEntries();
+  const byDate = {}; all.forEach(e => byDate[e.date] = e);
+  const tk = todayKey();
+  const writtenThis = all.filter(e => { const d = fromKey(e.date); return d.getFullYear() === y && d.getMonth() === m; }).length;
+  const now = new Date();
+  const elapsed = (y === now.getFullYear() && m === now.getMonth()) ? now.getDate() : (new Date(y, m + 1, 0) < now ? daysInMonth : 0);
+  let cells = '';
+  for (let i = 0; i < offset; i++) cells += '<div class="day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const k = y + '-' + pad(m + 1) + '-' + pad(d);
+    const cls = ['day'];
+    if (byDate[k]) cls.push('written');
+    if (k === tk) cls.push('today');
+    if (k > tk) cls.push('future');
+    cells += `<button class="${cls.join(' ')}" data-day="${k}"><span class="d">${ar(d)}</span><span class="pip"></span></button>`;
+  }
+  const totalDays = all.length;
+  v.innerHTML = `
+    <div class="section-title"><h1>${MONTHS[m]} ${ar(y)}</h1><span class="sub">${writtenThis ? 'كمّلت ' + ar(writtenThis) + ' يوم' : ''}</span></div>
+    <div class="stats">
+      <div class="stat warm"><b>${ar(writtenThis)}</b><span>يوم الشهر ده</span></div>
+      <div class="stat"><b>${ar(elapsed)}</b><span>يوم عدّى</span></div>
+      <div class="stat"><b>${ar(totalDays)}</b><span>الإجمالي</span></div>
+    </div>
+    <div class="cal">
+      <div class="cal-head">
+        <button data-mon="-1" aria-label="الشهر اللي فات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+        <span class="m">${writtenThis === 0 && elapsed > 0 ? 'الشهر لسه فاضي' : (writtenThis >= elapsed && elapsed > 0 ? 'شهر كامل ✦' : 'يوم بيوم')}</span>
+        <button data-mon="1" aria-label="الشهر الجاي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+      </div>
+      <div class="cal-grid">${CAL_WEEK.map(w => `<div class="wd">${w}</div>`).join('')}${cells}</div>
+      <div class="legend"><span class="w"><i></i>كتبت</span><span class="t"><i></i>النهاردة</span></div>
+    </div>
+    <div class="month-note">${monthNote(writtenThis, elapsed)}</div>`;
+  $$('[data-mon]', v).forEach(b => b.onclick = () => { monthCursor = new Date(y, m + Number(b.dataset.mon), 1); renderMonth(); });
+  $$('[data-day]', v).forEach(b => b.onclick = () => openDay(b.dataset.day, byDate[b.dataset.day]));
+}
+
+function monthNote(written, elapsed) {
+  if (elapsed === 0) return 'الشهر لسه ما بدأش';
+  if (written === 0) return 'الشهر ده لسه من غير كلمة — أول يوم بيكتب نفسه بكرة';
+  const missed = elapsed - written;
+  if (missed <= 0) return 'كتبت كل يوم في الشهر ده ✦';
+  return 'كتبت ' + ar(written) + ' يوم من ' + ar(elapsed) + '. اللي فات مش مشكلة.';
+}
+
+async function openDay(k, e) {
+  const d = fromKey(k);
+  if (!e) {
+    const future = k > todayKey();
+    sheet(`<h3>${longDate(d)}</h3><p class="sub">${future ? 'لسه مجاش.' : 'اليوم ده عدّى من غير كلمة.'}</p>
+      <div style="background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:8px">
+        <p style="font-family:var(--serif);font-size:1.15rem;margin:0;color:var(--ink-soft)">${questionFor(k).text}</p>
+      </div>
+      <div style="text-align:center;padding:16px"><button class="btn-line" onclick="this.closest('.sheet').classList.remove('on');document.getElementById('sheet-mask').classList.remove('on')">تمام</button></div>`);
+    return;
+  }
+  const p = await store.get(P(k)).catch(() => null);
+  const a = await store.get(A(k)).catch(() => null);
+  const purl = p ? URL.createObjectURL(p) : null;
+  const aurl = a ? URL.createObjectURL(a) : null;
+  const at = new Date(e.at || Date.now());
+  sheet(`<div class="day-sheet">
+    <h3>${longDate(d)}</h3><p class="sub">يوم ${ar(e.qi + 1)} · الساعة ${ar(at.getHours())}:${ar(pad(at.getMinutes()))}</p>
+    <div class="entry-card">
+      ${purl ? `<img class="photo" src="${purl}" alt="صورة اليوم">` : ''}
+      <div class="body"><p class="q">${e.q}</p>${e.text ? `<p class="a">${escapeHtml(e.text)}</p>` : ''}
+      ${aurl ? `<div style="margin-top:12px"><audio controls src="${aurl}" style="width:100%"></audio></div>` : ''}</div>
+    </div>
+    <div style="text-align:center;padding:18px 0 4px"><button class="btn-line" onclick="document.getElementById('sheet').classList.remove('on');document.getElementById('sheet-mask').classList.remove('on')">تمام</button></div>
+  </div>`);
+}
+
+/* ---------- year ---------- */
+async function renderYear() {
+  const v = $('#view-year');
+  const all = await allEntries();
+  const start = fromKey(S.start);
+  const elapsed = Math.max(1, Math.min(365, diffDays(start, new Date()) + 1));
+  const pct = Math.round(all.length / 365 * 100);
+  const tk = todayKey();
+  const written = {}; all.forEach(e => written[e.date] = 1);
+  let grid = '';
+  for (let mi = 0; mi < 12; mi++) {
+    const m = new Date(start.getFullYear(), start.getMonth() + mi, 1);
+    const dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    const off = (m.getDay() + 1) % 7;
+    let cells = '';
+    for (let i = 0; i < off; i++) cells += '<i class="sp"></i>';
+    for (let d = 1; d <= dim; d++) {
+      const k = m.getFullYear() + '-' + pad(m.getMonth() + 1) + '-' + pad(d);
+      cells += `<i class="${written[k] ? 'on' : ''}${k === tk ? ' today' : ''}"></i>`;
+    }
+    grid += `<div class="mrow"><span class="mlbl">${MONTHS[m.getMonth()]}</span><div class="mcells">${cells}</div></div>`;
+  }
+  const firstYear = start.getFullYear();
+  const last = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 364);
+  v.innerHTML = `
+    <div class="section-title"><h1>السنة</h1><span class="sub">${ar(elapsed)} يوم من ٣٦٥</span></div>
+    <div class="year-hero">
+      <div class="big">${ar(all.length)}</div>
+      <div class="lbl">يوم كتبت فيهم</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="hint">${all.length === 0 ? 'أول يوم بيبدأ كل حاجة' : 'من ' + ar(elapsed) + ' يوم عدّوا · ' + (all.length >= 365 ? 'الكتاب اكتمل ✦' : 'فاضل ' + ar(Math.max(0, 365 - all.length)) + ' صفحة في الكتاب')}</div>
+    </div>
+    <div class="year-grid">${grid}</div>
+    <button class="book-btn" id="book-btn"><span>الكتاب<small>${MONTHS[start.getMonth()]} ${ar(firstYear)} — ${MONTHS[last.getMonth()]} ${ar(last.getFullYear())}</small></span><span class="arrow">←</span></button>
+    <div class="again" style="margin-top:14px">الكتاب بيتجمّع لوحده من اللي كتبته.<br>تقدر تطبعه أو تصدّره PDF من أي وقت.</div>`;
+  $('#book-btn').onclick = () => bookSheet();
+}
+
+/* ---------- book / print ---------- */
+function overlay(msg) {
+  const d = document.createElement('div');
+  d.id = 'ovl';
+  d.style.cssText = 'position:fixed;inset:0;z-index:95;background:rgba(247,241,230,.96);display:grid;place-items:center;text-align:center;padding:30px;font-family:var(--sans)';
+  d.innerHTML = `<div><div style="font-family:var(--serif);font-size:1.6rem;margin-bottom:10px">بنجهّز الكتاب</div><div id="ovl-msg" style="color:#8A7E6C;font-size:.9rem">${msg || ''}</div><div style="margin-top:18px;width:180px;height:4px;background:#E4D9C6;border-radius:9px;overflow:hidden;margin-inline:auto"><i id="ovl-bar" style="display:block;height:100%;width:0;background:#B4492E;transition:width .2s"></i></div></div>`;
+  document.body.appendChild(d);
+  return d;
+}
+function bookSheet() {
+  const start = fromKey(S.start);
+  const last = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 364);
+  sheet(`<h3>الكتاب</h3><p class="sub">${ar(365)} صفحة · من ${MONTHS[start.getMonth()]} ${ar(start.getFullYear())} لـ ${MONTHS[last.getMonth()]} ${ar(last.getFullYear())}</p>
+    <div style="background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:16px;font-size:.88rem;line-height:1.9;color:var(--ink-soft)">
+      كل صفحة فيها التاريخ والسؤال والصورة واللي كتبته. الأيام اللي فاتت من غير كلام بتفضل في الكتاب بعلامة خفيفة.
+    </div>
+    <button class="btn-fill" id="print-all">اطبع الكتاب كله · تصدير PDF</button>
+    <div style="text-align:center;padding:12px"><button class="btn-line" id="print-month">الشهر الحالي بس</button></div>
+    <div style="text-align:center;color:var(--muted);font-size:.76rem;line-height:1.8">في شاشة الطباعة اختار «حفظ كـ PDF» عشان يتحفظ كملف.<br>مقاس الصفحة A5 زي الكتاب.</div>`);
+  $('#print-all').onclick = () => { closeSheet(); buildPrint(start, last, true); };
+  $('#print-month').onclick = () => {
+    const n = new Date();
+    const a = new Date(n.getFullYear(), n.getMonth(), 1), b = new Date(n.getFullYear(), n.getMonth() + 1, 0);
+    closeSheet(); buildPrint(a, b, false);
+  };
+}
+
+async function buildPrint(from, to, withCover) {
+  const days = diffDays(from, to) + 1;
+  const ovl = overlay('بنقرا الأيام…');
+  const bar = $('#ovl-bar'), msg = $('#ovl-msg');
+  const root = $('#print-root'); root.innerHTML = '';
+  const all = await allEntries();
+  const byDate = {}; all.forEach(e => byDate[e.date] = e);
+  const written = all.filter(e => e.date >= keyOf(from) && e.date <= keyOf(to)).length;
+
+  if (withCover) {
+    const c = document.createElement('div'); c.className = 'p-page p-cover';
+    c.innerHTML = `<div class="t">دقيقة</div><div class="s">سؤال كل يوم · صورة · سطر</div><div class="rule"></div>
+      <div class="y">${MONTHS[from.getMonth()]} ${ar(from.getFullYear())} — ${MONTHS[to.getMonth()]} ${ar(to.getFullYear())}</div>
+      <div class="c">${ar(written)} يوم من ${ar(days)}</div>`;
+    root.appendChild(c);
+    const i = document.createElement('div'); i.className = 'p-page p-intro';
+    i.innerHTML = `<div class="h">قبل ما تقرا</div>
+      <p>الكتاب ده اتجمّع لوحده. كل يوم فيه كان سؤال واحد، وصورة، وكلمة أو اتنين.</p>
+      <p>${ar(written)} يوم من ${ar(days)} لقيت فيهم حاجة تستاهل تتكتب.</p>
+      <p>الأيام اللي عدّت من غير كلام مش ناقصة — دي كمان جزء من السنة.</p>
+      <div class="sig">— ${ar(from.getFullYear())}</div>`;
+    root.appendChild(i);
+  }
+
+  const frag = document.createDocumentFragment();
+  const urls = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+    const k = keyOf(d);
+    const e = byDate[k];
+    const page = document.createElement('div'); page.className = 'p-page';
+    const dateEl = document.createElement('div'); dateEl.className = 'p-date'; dateEl.textContent = longDate(d); page.appendChild(dateEl);
+    const qEl = document.createElement('div'); qEl.className = 'p-q'; qEl.textContent = (e && e.q) || questionFor(k).text; page.appendChild(qEl);
+    let imgEl = null;
+    if (e && e.hasPhoto) {
+      const blob = await store.get(P(k)).catch(() => null);
+      if (blob) {
+        const small = await downscale(blob, 900, 0.72);
+        const u = URL.createObjectURL(small); urls.push(u);
+        imgEl = document.createElement('img'); imgEl.className = 'p-photo'; imgEl.src = u; page.appendChild(imgEl);
+      }
+    }
+    if (!imgEl) { const ph = document.createElement('div'); ph.className = 'p-noimg'; ph.textContent = e ? 'من غير صورة' : ''; page.appendChild(ph); }
+    if (e && e.text) { const t = document.createElement('div'); t.className = 'p-text'; t.textContent = e.text; page.appendChild(t); }
+    else if (e && e.hasAudio) { const t = document.createElement('div'); t.className = 'p-text'; t.textContent = '🎙 فويس عشر ثواني — اسمعه من التطبيق'; page.appendChild(t); }
+    else if (!e) { const t = document.createElement('div'); t.className = 'p-empty'; t.textContent = 'اليوم ده عدّى من غير كلمة.'; page.appendChild(t); }
+    const num = document.createElement('div'); num.className = 'p-num'; num.textContent = '— ' + ar(i + 1) + ' —'; page.appendChild(num);
+    frag.appendChild(page);
+    if (i % 12 === 0) {
+      const pct = Math.round(i / days * 100);
+      if (bar) bar.style.width = pct + '%';
+      if (msg) msg.textContent = 'صفحة ' + ar(i + 1) + ' من ' + ar(days);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  root.appendChild(frag);
+  if (bar) bar.style.width = '100%';
+  if (msg) msg.textContent = 'بنجهّز الطباعة…';
+  await new Promise(r => setTimeout(r, 260));
+  ovl.remove();
+  const cleanup = () => { urls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); window.removeEventListener('afterprint', cleanup); };
+  window.addEventListener('afterprint', cleanup);
+  if (window.__daqiqaNoPrint) return;
+  setTimeout(() => { try { window.print(); } catch (e) { toast('المتصفح مش سامح بالطباعة'); cleanup(); } }, 350);
+}
+
+/* ---------- notifications ---------- */
+let notifTimer = null;
+function nextReminder() {
+  const [h, m] = (S.reminder || '21:00').split(':').map(Number);
+  const now = new Date();
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h || 21, m || 0, 0, 0);
+  if (t <= now) t.setDate(t.getDate() + 1);
+  return t;
+}
+async function showNotification(title, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg && reg.showNotification) {
+      await reg.showNotification(title, { body, icon: 'icon.svg', badge: 'icon.svg', dir: 'rtl', lang: 'ar', tag: 'daqiqa-daily', renotify: true });
+    } else { new Notification(title, { body, dir: 'rtl', lang: 'ar' }); }
+  } catch (e) {}
+}
+async function fireNotification() {
+  const e = await getEntry(todayKey());
+  if (!e) await showNotification('دقيقة', 'سؤال النهاردة مستنيك — دقيقة واحدة وخلاص.');
+  scheduleNotification();
+}
+function scheduleNotification() {
+  if (notifTimer) clearTimeout(notifTimer);
+  if (!S.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const t = nextReminder();
+  const ms = Math.max(1000, t - Date.now());
+  if (ms < 2147483000) notifTimer = setTimeout(fireNotification, ms);
+}
+async function enableNotifications() {
+  if (!('Notification' in window)) { toast('المتصفح ده مش بيدعم الإشعارات'); return false; }
+  let p = Notification.permission;
+  if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) { p = 'denied'; } }
+  if (p !== 'granted') { toast('الإشعارات مقفولة — افتحها من إعدادات المتصفح'); S.notify = false; await saveSettings(); return false; }
+  S.notify = true; await saveSettings();
+  scheduleNotification();
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (reg.periodicSync && navigator.permissions) {
+      const st = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => null);
+      if (!st || st.state === 'granted') await reg.periodicSync.register('daqiqa-daily', { minInterval: 6 * 3600 * 1000 });
+    }
+  } catch (e) {}
+  try {
+    if ('showTrigger' in (window.Notification || {}).prototype) {
+      const reg = await navigator.serviceWorker.ready;
+      const t = nextReminder();
+      await reg.showNotification('دقيقة', { body: 'سؤال النهاردة مستنيك.', dir: 'rtl', lang: 'ar', tag: 'daqiqa-daily', showTrigger: new TimestampTrigger(t.getTime()) });
+    }
+  } catch (e) {}
+  return true;
+}
+
+/* ---------- settings ---------- */
+async function settingsSheet() {
+  let quota = '';
+  try { const est = await navigator.storage.estimate(); quota = ar(Math.round(est.usage / 1048576)) + ' ميجا مستخدمة'; } catch (e) {}
+  sheet(`<h3>الإعدادات</h3><p class="sub">كل حاجة محفوظة على جهازك، مش على أي سيرفر.</p>
+    <div class="field"><label>إشعار كل يوم<span class="hint">${S.notify ? 'شغّال الساعة ' + ar(S.reminder) : 'مقفول'}</span></label>
+      <input type="time" id="set-time" value="${S.reminder}"></div>
+    <div class="field"><label>الإشعارات<span class="hint">${'Notification' in window && Notification.permission === 'granted' ? 'مسموح من المتصفح' : 'محتاج إذن المتصفح'}</span></label>
+      <button class="btn-line" id="set-notify">${S.notify ? 'قافل؟ شغّله' : 'شغّل الإشعار'}</button></div>
+    ${deferredInstall ? '<div class="field"><label>تثبيت على الشاشة<span class="hint">يفتح زي أي أبلكيشن</span></label><button class="btn-line" id="set-install">ثبّت</button></div>' : ''}
+    <div class="field"><label>الكتاب<span class="hint">PDF أو طباعة</span></label><button class="btn-line" id="set-book">افتح</button></div>
+    <div class="field"><label>مساحة التخزين<span class="hint">${quota}</span></label><span style="color:var(--muted);font-size:.8rem">محلي</span></div>
+    <div style="padding:16px 0 6px;color:var(--muted);font-size:.78rem;line-height:1.9">
+      الخطوط: Amiri وIBM Plex Sans Arabic (خطوط مفتوحة).<br>
+      التخزين: idb-keyval (MIT).<br>
+      مفيش حساب، مفيش سيرفر، مفيش تتبّع.
+    </div>
+    <div class="field" style="border-top:1px solid var(--line)"><label style="color:var(--terra)">مسح كل حاجة<span class="hint">بيرجع التطبيق زي أول يوم</span></label><button class="btn-line danger" id="set-reset">مسح</button></div>
+    <button class="btn-fill" id="set-close">تمام</button>`);
+  $('#set-close').onclick = closeSheet;
+  $('#set-time').onchange = async (ev) => { S.reminder = ev.target.value || '21:00'; await saveSettings(); scheduleNotification(); toast('الوقت بقى ' + ar(S.reminder)); };
+  $('#set-notify').onclick = async () => {
+    if (S.notify) { S.notify = false; await saveSettings(); if (notifTimer) clearTimeout(notifTimer); toast('الإشعار اتقفل'); settingsSheet(); return; }
+    const ok = await enableNotifications();
+    if (ok) { toast('تمام، هنفكّرك الساعة ' + ar(S.reminder)); await showNotification('دقيقة', 'كده شكل الإشعار. نشوفك الساعة ' + ar(S.reminder) + '.'); }
+    settingsSheet();
+  };
+  const ib = $('#set-install'); if (ib) ib.onclick = async () => { closeSheet(); if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; } };
+  $('#set-book').onclick = () => { closeSheet(); bookSheet(); };
+  $('#set-reset').onclick = async () => {
+    if (!confirm('متأكد؟ كل الأيام والصور هتتمسح.')) return;
+    try { const ks = await store.keys(); for (const k of ks) await store.del(k); } catch (e) {}
+    S = { reminder: '21:00', notify: false, start: todayKey(), onboarded: false };
+    await saveSettings(); closeSheet(); location.reload();
+  };
+}
+
+/* ---------- onboarding ---------- */
+let obStep = 0;
+function showOnboard() {
+  $('#onboard').classList.add('on');
+  $$('.ob-step').forEach(s => s.classList.toggle('on', Number(s.dataset.step) === obStep));
+  $$('.dots i').forEach((d, i) => d.classList.toggle('on', i === Math.min(1, Math.max(0, obStep - 1))));
+}
+function hideOnboard() { $('#onboard').classList.remove('on'); }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ob]');
+  if (!b) return;
+  const act = b.dataset.ob;
+  if (act === 'next') { obStep = Math.min(2, obStep + 1); showOnboard(); return; }
+  if (act === 'skip') { S.notify = false; }
+  if (act === 'done') {
+    const t = $('#ob-time');
+    if (t && t.value) { S.reminder = t.value; S.notify = true; const ok = await enableNotifications(); if (!ok) S.notify = false; }
+    S.onboarded = true; S.start = todayKey(); await saveSettings(); hideOnboard();
+    await renderAll(); toast('يلا، أول سؤال مستنيك');
+  }
+});
+
+/* ---------- tabs ---------- */
+function setTab(name) {
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  $$('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'month') renderMonth();
+  if (name === 'year') renderYear();
+  if (name === 'today') renderToday();
+}
+$$('.tabbar button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#btn-settings').onclick = settingsSheet;
+
+/* ---------- boot ---------- */
+async function renderAll() { await renderToday(); await renderMonth(); await renderYear(); }
+let lastDay = todayKey();
+setInterval(async () => {
+  if (todayKey() !== lastDay) { lastDay = todayKey(); await renderAll(); }
+}, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderToday(); });
+
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+window.addEventListener('appinstalled', () => { deferredInstall = null; toast('اتثبتت على الشاشة ✦'); });
+
+(async function boot() {
+  await loadSettings();
+  await renderAll();
+  if (!S.onboarded) showOnboard(); else hideOnboard();
+  scheduleNotification();
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) {}
+  }
+})();
+
+window.__daqiqa = { S, renderAll, buildPrint, allEntries, store, questionFor, todayKey };
+})();
+
+</script>
+</body>
+</html>
